@@ -1,0 +1,25 @@
+# Node.js Backend Engineering
+
+## Section 1: Node.js Runtime
+
+Node.js is a JavaScript runtime built on Chrome's V8 JavaScript engine. It allows developers to execute JavaScript outside the browser. Node.js is widely used for building backend APIs, microservices, and real-time applications.
+
+## Section 2: Event Loop and Asynchronous I/O
+
+Node.js uses an event-driven, non-blocking I/O model. Its event loop coordinates asynchronous operations and allows applications to handle multiple concurrent requests without blocking the main JavaScript execution thread. The libuv library provides underlying asynchronous I/O capabilities.
+
+## Section 3: Worker Threads
+
+Node.js provides the worker_threads module for running JavaScript in parallel threads. Worker threads are useful for CPU-intensive operations such as complex calculations and data processing. They help prevent expensive computations from blocking the main event loop.
+
+## Section 4: Streams
+
+Node.js streams allow applications to process data incrementally instead of loading an entire dataset into memory. The four main stream types are Readable, Writable, Duplex, and Transform. Streams are useful for processing large files and handling continuous data.
+
+## Section 5: Redis Caching
+
+Redis is an in-memory data store commonly used for caching. Backend applications can store frequently accessed information in Redis to reduce database queries and improve response times. Redis also supports data structures such as strings, lists, sets, and hashes.
+
+## Section 6: Database Architecture
+
+MongoDB is a NoSQL document database that stores information in BSON documents. PostgreSQL is a relational database that uses SQL and supports transactions, joins, indexes, and foreign keys. Both databases can be used in Node.js backend applications depending on application requirements.

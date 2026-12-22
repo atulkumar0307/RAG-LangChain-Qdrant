@@ -1,0 +1,5 @@
+Node.js is a JavaScript runtime built on Chrome's V8 JavaScript engine.
+
+Node.js uses libuv to handle asynchronous I/O operations and manage its event loop.
+
+Node.js supports worker threads for CPU-intensive tasks. It also provides streams for processing large amounts of data efficiently.

@@ -1,0 +1,5 @@
+node_modules/
+.env
+# Uploaded documents
+/uploads/*
+!/uploads/.gitkeep
