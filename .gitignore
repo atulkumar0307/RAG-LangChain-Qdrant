@@ -3,3 +3,4 @@ node_modules/
 # Uploaded documents
 /uploads/*
 !/uploads/.gitkeep
+.env.neon
