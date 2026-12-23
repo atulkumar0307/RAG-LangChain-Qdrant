@@ -45,12 +45,11 @@ export default function HowItWorks() {
     <>
       <button
         className="info"
-        aria-label="How it works"
-        title="How it works"
         aria-haspopup="dialog"
         onClick={open}
       >
-        i
+        <span className="info-icon" aria-hidden="true">?</span>
+        <span className="info-label">How it works</span>
       </button>
       <dialog
         ref={dialog}

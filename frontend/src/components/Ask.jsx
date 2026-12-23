@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { askLangChain, askManual } from "../api.js";
 import Answer from "./Answer.jsx";
+import ScopePicker from "./ScopePicker.jsx";
 
 const EXAMPLES = [
   "What is Redis caching?",
@@ -20,63 +21,71 @@ function Turn({ turn, nameFor, onRetry, busy, advanced }) {
 
   return (
     <article className="turn">
-      <h2>{turn.question}</h2>
-      <p className="muted turn-meta">
-        Asked about {turn.scopeName || (turn.pipeline === "manual" ? "the sample documents" : "all documents")}
-        {advanced && ` using ${turn.pipeline === "langchain" ? "LangChain" : "Manual"}`}
-      </p>
+      <div className="bubble-row">
+        <p className="bubble">{turn.question}</p>
+      </div>
 
-      {turn.state === "pending" && (
-        <p className="working">Reading your documents and writing an answer…</p>
-      )}
-      {turn.state === "error" && (
-        <div className="notice error">
-          <p>{turn.error}</p>
-          <button disabled={busy} onClick={() => onRetry(turn)}>Ask again</button>
-        </div>
-      )}
-      {turn.state === "done" && (
-        <>
-          <Answer text={turn.answer} onCite={cite} sourceCount={turn.sources.length} />
-          {turn.sources.length > 0 && (
-            <section className="sources" aria-label="Where this answer came from">
-              <h3>Where this answer came from</h3>
-              {turn.sources.map((source, i) => {
-                const n = i + 1;
-                const name = nameFor(source);
-                return source.content ? (
-                  <details
-                    key={n}
-                    ref={(el) => { refs.current[n] = el; }}
-                    open={openSource === n}
-                  >
-                    <summary
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setOpenSource(openSource === n ? null : n);
-                      }}
-                    >
-                      <span className="num">{n}</span>
-                      <span className="source-name">{name}</span>
-                      <span className="muted">
-                        {advanced && `distance ${Number(source.similarityDistance).toFixed(2)}, `}
-                        {openSource === n ? "Hide text" : "Show text"}
-                      </span>
-                    </summary>
-                    <blockquote>{source.content}</blockquote>
-                  </details>
-                ) : (
-                  <p key={n} className="source-row">
-                    <span className="num">{n}</span>
-                    <span className="source-name">{name}</span>
-                    {advanced && <span className="muted">chunk {source.chunk_index}</span>}
-                  </p>
-                );
-              })}
-            </section>
+      <div className="reply">
+        <span className="avatar" aria-hidden="true">AI</span>
+        <div className="reply-body">
+          <p className="muted turn-meta">
+            From {turn.scopeName || (turn.pipeline === "manual" ? "the sample documents" : "all documents")}
+            {advanced && ` · ${turn.pipeline === "langchain" ? "LangChain" : "Manual"}`}
+          </p>
+
+          {turn.state === "pending" && (
+            <p className="working"><span className="dots" aria-hidden="true"><i /><i /><i /></span> Finding the answer in your documents…</p>
           )}
-        </>
-      )}
+          {turn.state === "error" && (
+            <div className="notice error">
+              <p>{turn.error}</p>
+              <button disabled={busy} onClick={() => onRetry(turn)}>Try again</button>
+            </div>
+          )}
+          {turn.state === "done" && (
+            <>
+              <Answer text={turn.answer} onCite={cite} sourceCount={turn.sources.length} />
+              {turn.sources.length > 0 && (
+                <section className="sources" aria-label="Sources">
+                  <h3>Sources ({turn.sources.length}) · click to see the original text</h3>
+                  {turn.sources.map((source, i) => {
+                    const n = i + 1;
+                    const name = nameFor(source);
+                    return source.content ? (
+                      <details
+                        key={n}
+                        ref={(el) => { refs.current[n] = el; }}
+                        open={openSource === n}
+                      >
+                        <summary
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setOpenSource(openSource === n ? null : n);
+                          }}
+                        >
+                          <span className="num">{n}</span>
+                          <span className="source-name">{name}</span>
+                          <span className="muted">
+                            {advanced && `distance ${Number(source.similarityDistance).toFixed(2)} · `}
+                            {openSource === n ? "Hide ▲" : "Show ▼"}
+                          </span>
+                        </summary>
+                        <blockquote>{source.content}</blockquote>
+                      </details>
+                    ) : (
+                      <p key={n} className="source-row">
+                        <span className="num">{n}</span>
+                        <span className="source-name">{name}</span>
+                        {advanced && <span className="muted">chunk {source.chunk_index}</span>}
+                      </p>
+                    );
+                  })}
+                </section>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </article>
   );
 }
@@ -141,38 +150,26 @@ export default function Ask({
       <div className="thread">
         {turns.length === 0 && (
           <div className="empty">
-            <h2>Get answers from your documents</h2>
-            <ol className="steps">
-              <li className={documents.length ? "done" : undefined}>
-                <h3>Add a document</h3>
-                <p>PDF, Word (.docx) or text (.txt), up to 10 MB.</p>
-                <button className={documents.length ? undefined : "primary"} disabled={uploading} onClick={onPick}>
-                  {documents.length ? "Add another document" : "Choose a file"}
-                </button>
-              </li>
-              <li>
-                <h3>Ask a question about it</h3>
-                <p>
-                  {scope
-                    ? <>Type in the box below. The answer will come from <strong>{scope.original_name}</strong>.</>
-                    : "Type in the box below, in your own words."}
-                </p>
-              </li>
-              <li>
-                <h3>Read the answer and check it</h3>
-                <p>Under each answer you can open the <mark>exact text</mark> it came from.</p>
-              </li>
-            </ol>
+            <span className="empty-icon" aria-hidden="true">💬</span>
+            <h2>Ask a question about your documents</h2>
+            <p className="lead">
+              {scope
+                ? <>Answers will come only from <strong>{scope.original_name}</strong>.</>
+                : documents.length
+                  ? "Type your question below. The answer will come from your uploaded documents."
+                  : "Upload a document on the left, then ask anything about it."}
+            </p>
             {!documents.length && (
-              <>
-                <p className="try">No document yet? Try a question on our sample documents:</p>
-                <ul>
-                  {EXAMPLES.map((q) => (
-                    <li key={q}><button onClick={() => ask(q)}>{q}</button></li>
-                  ))}
-                </ul>
-              </>
+              <button className="primary big" disabled={uploading} onClick={onPick}>
+                Upload a document
+              </button>
             )}
+            <p className="try">Or try one of these:</p>
+            <ul className="examples">
+              {EXAMPLES.map((q) => (
+                <li key={q}><button onClick={() => ask(q)}>{q}</button></li>
+              ))}
+            </ul>
           </div>
         )}
         {turns.map((turn) => (
@@ -198,15 +195,7 @@ export default function Ask({
             ))}
           </fieldset>}
           {pipeline === "langchain" ? (
-            <label className="scope">
-              <span>Ask about:</span>
-              <select value={scope?.id ?? ""} onChange={(e) => onScope(e.target.value || null)}>
-                <option value="">All documents</option>
-                {documents.map((d) => (
-                  <option key={d.id} value={d.id}>{d.original_name}</option>
-                ))}
-              </select>
-            </label>
+            <ScopePicker documents={documents} value={scope?.id ?? null} onChange={onScope} />
           ) : (
             <span className="muted">Sample documents only, not your uploads</span>
           )}
@@ -215,7 +204,7 @@ export default function Ask({
           <textarea
             rows={1}
             aria-label="Your question"
-            placeholder={scope && pipeline === "langchain" ? `Ask something about ${scope.original_name}` : "Type your question here"}
+            placeholder={scope && pipeline === "langchain" ? `Ask something about ${scope.original_name}` : "Ask anything, e.g. “What is this document about?”"}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -225,8 +214,9 @@ export default function Ask({
               }
             }}
           />
-          <button className="primary" disabled={busy || !draft.trim()}>Ask</button>
+          <button className="primary send" disabled={busy || !draft.trim()}>Ask ➜</button>
         </div>
+        <p className="composer-hint muted">Press Enter to send · Shift + Enter for a new line</p>
       </form>
     </div>
   );

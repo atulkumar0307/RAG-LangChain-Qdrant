@@ -96,7 +96,19 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1><mark>Document</mark> Assistant</h1>
+        <button
+          className="panel-toggle"
+          aria-expanded={panelOpen}
+          aria-controls="documents"
+          aria-label={`Documents (${documents.length})`}
+          onClick={() => setPanelOpen((open) => !open)}
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
+        <h1>
+          <span className="logo" aria-hidden="true">D</span>
+          RAG Document Assistant
+        </h1>
         {advanced && (
           <nav aria-label="Views">
             <button aria-current={view === "ask" ? "page" : undefined} onClick={() => setView("ask")}>
@@ -109,18 +121,6 @@ export default function App() {
         )}
         <div className="topbar-end">
           <HowItWorks />
-          <label className="advanced" title="Show technical options for testing the search system">
-            <input type="checkbox" checked={advanced} onChange={(e) => toggleAdvanced(e.target.checked)} />
-            Advanced
-          </label>
-          <button
-            className="panel-toggle"
-            aria-expanded={panelOpen}
-            aria-controls="documents"
-            onClick={() => setPanelOpen((open) => !open)}
-          >
-            My documents ({documents.length})
-          </button>
         </div>
       </header>
 
@@ -135,6 +135,8 @@ export default function App() {
       <Documents
         open={panelOpen}
         advanced={advanced}
+        onAdvanced={toggleAdvanced}
+        onClose={() => setPanelOpen(false)}
         documents={documents}
         status={status}
         loadError={loadError}
@@ -146,6 +148,8 @@ export default function App() {
         onPick={pickFile}
         onDropFile={upload}
       />
+
+      {panelOpen && <div className="backdrop" onClick={() => setPanelOpen(false)} />}
 
       <main>
         <div className="notice-bar" aria-live="polite">
